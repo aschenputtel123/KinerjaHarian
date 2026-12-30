@@ -76,7 +76,7 @@ let people = [], me = null, data = null, editing = null, requestId = newId();
 function newId() { return Date.now() + '-' + Math.random().toString(36).slice(2); }
 function say(text) { $('msg').textContent = text || ''; }
 // Paste the Apps Script web app URL (ends in /exec) between the quotes.
-const API_URL = 'https://script.google.com/macros/s/AKfycbwI6eZfzud0cPfdzxUjTyh76vM2L2zP2ZwkhjGjIPLszJosWVDNDH1Sj4CcXbzKS7ZU/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzTbtxyZW6vGMpVnxP08HvbqUleWyShl8X9cMbsE0bzeFvNO4muDdW130Yh1nKrGJmh/exec';
 
 function api(fn, args) {
   return fetch(API_URL, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn: fn, args: args }) })
