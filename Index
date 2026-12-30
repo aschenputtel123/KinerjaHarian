@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kinerja Harian KPU DKJ</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+:root{--red:#9b1c1f;--deep:#5e0f14;--orange:#e8772e;--ink:#251b1c;--muted:#7a6a6b;--line:#eadfdc;--tint:#fbf6f4;--ok:#1f8a5b;--warn:#f2b134;--bad:#d1495b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--tint)}
+header{background:linear-gradient(120deg,var(--deep),var(--red) 60%,var(--orange));color:#fff;padding:32px 20px 72px;border-radius:0 0 28px 28px}
+h1,header p{margin:0 auto;max-width:640px}h1{font-size:2rem;font-weight:800;letter-spacing:-.02em}header p{opacity:.85}
+main{max-width:680px;margin:-48px auto 32px;padding:0 14px}
+section{background:#fff;border-radius:20px;padding:22px 20px;box-shadow:0 14px 40px rgba(94,15,20,.12)}
+h2{font-size:1.1rem;font-weight:800;margin:30px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+#who h2{border:0;padding:0;margin-top:0}
+#total{border:0;padding:0;margin:20px 0 10px;font-size:1.3rem;color:var(--red)}
+label{display:block;margin:12px 0;font-weight:600;font-size:.9rem}
+input,select,textarea{display:block;width:100%;font:inherit;color:inherit;padding:12px 14px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--tint)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--red);background:#fff;box-shadow:0 0 0 4px rgba(155,28,31,.12)}
+small{color:var(--muted);font-weight:400}
+button{font:inherit;font-weight:800;color:#fff;background:linear-gradient(120deg,var(--red),#c2412d);border:0;border-radius:12px;padding:13px 24px;cursor:pointer}
+button:hover{filter:brightness(1.08)}button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}button:disabled{opacity:.5}
+#enter,#save{width:100%;margin-top:10px}
+button.link{background:none;color:var(--red);padding:4px 6px;font-weight:600;text-decoration:underline}
+.me{margin:0 0 8px;padding:12px 14px;background:var(--tint);border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#ruler{position:relative;height:30px;border-radius:999px;overflow:hidden;background:repeating-linear-gradient(90deg,#f3e9e6 0,#f3e9e6 calc(5.882% - 1px),#fff calc(5.882% - 1px),#fff 5.882%)}
+#ruler i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--red),var(--orange));border-right:2px solid #fff}
+ol{list-style:none;padding:0;margin:14px 0}
+li{background:var(--tint);border-left:5px solid var(--orange);border-radius:12px;padding:12px 14px;margin:10px 0;overflow-wrap:anywhere}
+li small{display:block;margin:4px 0}a{color:var(--red);font-weight:600}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#cal button{aspect-ratio:1;padding:0;border-radius:50%;background:#f3e9e6;color:var(--ink);font-weight:600}
+#cal button.ok{background:var(--ok);color:#fff}#cal button.part{background:var(--warn)}#cal button.empty{background:var(--bad);color:#fff}
+#stats{background:var(--tint);border-radius:12px;padding:12px 14px}
+#old{background:#fff5dc;border-left:5px solid var(--warn);border-radius:12px;padding:12px 14px}
+#msg{position:sticky;top:8px;z-index:2;text-align:center;font-weight:600}
+#msg:not(:empty){margin:8px 14px;padding:12px;background:var(--ink);color:#fff;border-radius:12px}
+</style>
+</head>
+<body>
+<header><h1>Kinerja Harian</h1><p>Sekretariat KPU Provinsi DKJ</p></header>
+<div id="msg" role="status"></div>
+<main>
+<section id="who">
+  <h2>Siapa Anda?</h2>
+  <label>Bagian<select id="bagian"></select></label>
+  <label>Subbagian<select id="sub"></select></label>
+  <label>Nama<select id="nama"></select></label>
+  <button id="enter">Masuk</button>
+</section>
+<section id="app" hidden>
+  <p class="me">Anda masuk sebagai <b id="me"></b> <button class="link" id="leave">Ganti nama</button></p>
+  <p id="old" hidden>Untuk melengkapi kinerja harian pada 2026, silakan <a id="oldLink" target="_blank" rel="noopener">klik di sini</a>.</p>
+  <label>Tanggal<input type="date" id="date"></label>
+  <h2 id="total"></h2>
+  <div id="ruler" aria-hidden="true"></div>
+  <ol id="list"></ol>
+  <h2 id="formTitle">Tambah kegiatan</h2>
+  <div class="two"><label>Mulai<input type="time" id="start" step="300"></label><label>Selesai<input type="time" id="end" step="300"></label></div>
+  <label>Jenis<select id="type"></select></label>
+  <label>Rencana Aksi<input id="rencana_aksi" list="raList"></label><datalist id="raList"></datalist>
+  <label>Uraian kegiatan<textarea id="description" rows="3"></textarea></label>
+  <label>Link bukti dukung (wajib)<input type="url" id="evidence_url" placeholder="https://"></label>
+  <button id="save">Simpan kegiatan</button> <button class="link" id="cancel" hidden>Batal ubah</button>
+  <h2>Rekap bulan ini</h2>
+  <p id="stats"></p>
+  <div id="cal"></div>
+  <p><small>Hijau: 7 jam 30 menit tercapai. Kuning: belum cukup. Merah: hari kerja kosong. Ketuk tanggal untuk melihat.</small></p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Jakarta'});
+const FIELDS = ['type','start','end','rencana_aksi','description','evidence_url'];
+let people = [], me = null, data = null, editing = null, requestId = newId();
+
+function newId() { return Date.now() + '-' + Math.random().toString(36).slice(2); }
+function say(text) { $('msg').textContent = text || ''; }
+// Paste the Apps Script web app URL (ends in /exec) between the quotes.
+const API_URL = 'https://script.google.com/macros/s/AKfycbwI6eZfzud0cPfdzxUjTyh76vM2L2zP2ZwkhjGjIPLszJosWVDNDH1Sj4CcXbzKS7ZU/exec';
+
+function api(fn, args) {
+  return fetch(API_URL, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn: fn, args: args }) })
+    .then(r => r.json())
+    .then(r => { if (!r.ok) throw new Error(r.error); return r.data; });
+}
+function call(name, args, done) {
+  say('Memuat…');
+  api(name, args).then(r => { say(''); done(r); }).catch(e => {
+    say(e instanceof TypeError || e instanceof SyntaxError ? 'Gagal terhubung ke server. Coba lagi.' : e.message);
+    $('save').disabled = false;
+  });
+}
+function fill(el, values, label) {
+  el.innerHTML = '<option value="">Pilih ' + label + '</option>' +
+    values.map(v => '<option value="' + esc(v[0]) + '">' + esc(v[1]) + '</option>').join('');
+}
+const unique = list => [...new Set(list)].sort().map(v => [v, v]);
+
+call('getEmployees', [], list => {
+  people = list;
+  fill($('bagian'), unique(list.map(p => p.bagian)), 'Bagian');
+  fill($('sub'), [], 'Subbagian'); fill($('nama'), [], 'Nama');
+  let saved; try { saved = localStorage.getItem('emp'); } catch (e) {}
+  const p = list.find(x => x.id === saved);
+  if (p) enter(p);
+});
+$('bagian').onchange = () => {
+  fill($('sub'), unique(people.filter(p => p.bagian === $('bagian').value).map(p => p.subbagian)), 'Subbagian');
+  fill($('nama'), [], 'Nama');
+};
+$('sub').onchange = () => fill($('nama'), people
+  .filter(p => p.bagian === $('bagian').value && p.subbagian === $('sub').value).map(p => [p.id, p.name]), 'Nama');
+$('enter').onclick = () => { const p = people.find(x => x.id === $('nama').value); p ? enter(p) : say('Pilih nama Anda dulu.'); };
+$('leave').onclick = () => { try { localStorage.removeItem('emp'); } catch (e) {} me = data = null; reset(); $('app').hidden = true; $('who').hidden = false; };
+
+function enter(p) {
+  me = p; try { localStorage.setItem('emp', p.id); } catch (e) {}
+  $('me').textContent = p.name; $('who').hidden = true; $('app').hidden = false;
+  $('date').value = today;
+  load();
+  $('old').hidden = true;
+  api('getLink2026', [p.bagian]).then(url => {
+    if (me !== p || !url) return;
+    $('oldLink').href = url; $('old').hidden = false;
+  }).catch(() => {});
+}
+function load() {
+  const month = $('date').value.slice(0, 7);
+  call('getMonthData', [me.id, month], d => {
+    if (month !== $('date').value.slice(0, 7)) return;
+    data = d; data.month = month;
+    const chosen = $('type').value;
+    fill($('type'), d.settings.ACTIVITY_TYPES.split(',').map(t => [t, t]), 'jenis');
+    $('type').value = chosen;
+    render();
+    call('getSuggestions', [me.id], s => {
+      [['raList', s.rencana_aksi]].forEach(([id, v]) =>
+        $(id).innerHTML = v.map(x => '<option value="' + esc(x) + '">').join(''));
+    });
+  });
+}
+$('date').onchange = () => {
+  if (!$('date').value) $('date').value = today;
+  if (editing) return render();
+  data && data.month === $('date').value.slice(0, 7) ? render() : load();
+};
+
+const hm = m => Math.floor(m / 60) + ' jam ' + (m % 60) + ' menit';
+const sum = list => list.reduce((t, a) => t + Number(a.duration_min), 0);
+
+function render() {
+  if (!data || data.month !== $('date').value.slice(0, 7)) return;
+  const target = Number(data.settings.DAILY_TARGET_MIN);
+  const day = data.activities.filter(a => a.activity_date === $('date').value);
+  const total = sum(day);
+  $('total').textContent = hm(total) + (total >= target ? ', target tercapai' : ', kurang ' + hm(target - total));
+  $('ruler').innerHTML = day.map(a => '<i style="left:' + (a.start_min - 300) / 10.2 + '%;width:' + a.duration_min / 10.2 + '%"></i>').join('');
+  $('list').innerHTML = day.map(a => '<li><b>' + a.start + '–' + a.end + '</b> ' + esc(a.description) +
+    '<small>' + esc(a.activity_type) + ', ' + a.duration_min + ' menit. Rencana Aksi: ' + esc(a.rencana_aksi) +
+    '<br>Dikirim ' + a.created_at + ', diubah ' + a.updated_at + '</small>' +
+    (/^https?:/i.test(a.evidence_url) ? '<a href="' + esc(a.evidence_url) + '" target="_blank" rel="noopener">Bukti</a> ' : '') +
+    '<button class="link" data-edit="' + a.record_id + '">Ubah</button> <button class="link" data-del="' + a.record_id + '">Hapus</button></li>'
+  ).join('') || '<li>Belum ada kegiatan pada tanggal ini.</li>';
+  calendar(target);
+}
+
+function calendar(target) {
+  const [y, m] = data.month.split('-').map(Number);
+  let work = 0, filled = 0, done = 0, html = '<span></span>'.repeat((new Date(y, m - 1, 1).getDay() + 6) % 7);
+  for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+    const date = data.month + '-' + String(d).padStart(2, '0');
+    const list = data.activities.filter(a => a.activity_date === date);
+    const isWork = new Date(y, m - 1, d).getDay() % 6 !== 0 && !data.holidays.includes(date);
+    const total = sum(list);
+    if (isWork) { work++; if (list.length) filled++; if (total >= target) done++; }
+    const cls = total >= target ? 'ok' : total ? 'part' : isWork && date < today ? 'empty' : '';
+    html += '<button class="' + cls + '" data-date="' + date + '"' + '>' + d + '</button>';
+  }
+  $('cal').innerHTML = html;
+  $('stats').textContent = work + ' hari kerja, ' + filled + ' hari terisi, ' + (work - filled) + ' hari belum terisi. Capaian ' +
+    (work ? Math.round(done / work * 100) : 0) + '%. Total ' + hm(sum(data.activities)) + '.';
+}
+
+function reset() {
+  editing = null; requestId = newId();
+  FIELDS.forEach(f => $(f).value = '');
+  $('formTitle').textContent = 'Tambah kegiatan'; $('cancel').hidden = true; $('save').disabled = false;
+}
+$('cancel').onclick = () => { reset(); load(); };
+$('cal').onclick = e => { const d = e.target.dataset.date; if (d) { $('date').value = d; render(); } };
+$('list').onclick = e => {
+  const id = e.target.dataset.edit || e.target.dataset.del;
+  const a = id && data.activities.find(x => x.record_id === id);
+  if (!a) return;
+  if (e.target.dataset.del) {
+    if (confirm('Hapus kegiatan ' + a.start + '–' + a.end + '?'))
+      call('deleteActivity', [me.id, a.activity_date, id, a.version], () => { reset(); load(); });
+    return;
+  }
+  editing = a;
+  FIELDS.forEach(f => $(f).value = f === 'type' ? a.activity_type : a[f]);
+  $('formTitle').textContent = 'Ubah kegiatan'; $('cancel').hidden = false; $('formTitle').scrollIntoView();
+};
+$('save').onclick = () => {
+  const input = { employeeId: me.id, requestId: requestId, date: $('date').value };
+  FIELDS.forEach(f => input[f] = $(f).value);
+  if (editing) Object.assign(input, { recordId: editing.record_id, originalDate: editing.activity_date, version: editing.version });
+  $('save').disabled = true;
+  call('saveActivity', [input], r => {
+    reset();
+    if (data && data.month === r.activity_date.slice(0, 7)) {
+      data.activities = data.activities.filter(a => a.record_id !== r.record_id).concat(r)
+        .sort((a, b) => a.activity_date.localeCompare(b.activity_date) || a.start_min - b.start_min);
+      render();
+    } else load();
+    say('Tersimpan.');
+  });
+};
+</script>
+
+</body></html>
